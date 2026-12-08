@@ -1,5 +1,11 @@
 .PHONY: check-dump serve-fulltext refresh-dump refresh-dump-force process extract-text serve ngrok backfill regen-changelog audit audit-update-about verify
 
+# Is there a complete monthly dump newer than docs/VERSION's __content_version__?
+# Exit 0 = current, 1 = update due, 2 = couldn't check. Network only; downloads
+# nothing but SHA256SUMS. Also runs daily as .github/workflows/dump-watch.yml.
+check-dump:
+	python -m pipeline.check_dump_freshness
+
 # Resolve the latest complete monthly dump export on dumps.wikimedia.org and
 # compare it against data/dump/: download/verify/decompress whatever's missing or
 # stale, remove leftover files from a prior export, and no-op if everything
@@ -61,12 +67,6 @@ regen-changelog:
 # this as a gate, so running it before pushing catches the same problems early.
 verify:
 	python -m pipeline.verify_publish
-
-# Is there a complete monthly dump newer than docs/VERSION's __content_version__?
-# Exit 0 = current, 1 = update due, 2 = couldn't check. Network only; downloads
-# nothing but SHA256SUMS. Also runs daily as .github/workflows/dump-watch.yml.
-check-dump:
-	python -m pipeline.check_dump_freshness
 
 # Serve the frontend (docs/) locally, on port 8001. Unlike plain
 # `python -m http.server`, gzip-compresses JSON/JS/HTML/CSS responses and

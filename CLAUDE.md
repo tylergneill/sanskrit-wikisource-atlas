@@ -44,13 +44,13 @@ Because the frontend has no build step, `docs/` (including `docs/data/tree.json`
 ## Commands
 
 ```
+make check-dump            # is a complete dump newer than __content_version__ out? (exit 1 = update due)
 make refresh-dump         # download/verify/decompress the current monthly dump into data/dump/
 make refresh-dump-force   # same, but force re-download/re-verify/re-decompress
 make process               # build docs/data/tree.json from the downloaded dump
 make backfill               # walk the full historical range, rebuild docs/data/changelog.json from scratch
 make regen-changelog         # rebuild docs/data/changelog.json from already-cached snapshots only, no network access
 make verify                # check the committed docs/ artifacts agree with each other (offline, seconds)
-make check-dump            # is a complete dump newer than __content_version__ out? (exit 1 = update due)
 make extract-text          # process + write the corpus text out (NEEDS rivulet; exits 2 without it)
 make serve                 # serve docs/ locally on port 8001
 make ngrok                 # expose the local server via a public ngrok tunnel (for mobile testing)

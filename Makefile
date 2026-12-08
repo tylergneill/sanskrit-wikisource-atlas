@@ -1,4 +1,10 @@
-.PHONY: serve-fulltext refresh-dump refresh-dump-force process extract-text serve ngrok backfill regen-changelog audit audit-update-about verify
+.PHONY: check-dump serve-fulltext refresh-dump refresh-dump-force process extract-text serve ngrok backfill regen-changelog audit audit-update-about verify
+
+# Is there a complete monthly dump newer than docs/VERSION's __content_version__?
+# Exit 0 = current, 1 = update due, 2 = couldn't check. Network only; downloads
+# nothing but SHA256SUMS. Also runs daily as .github/workflows/dump-watch.yml.
+check-dump:
+	python -m pipeline.check_dump_freshness
 
 # Resolve the latest complete monthly dump export on dumps.wikimedia.org and
 # compare it against data/dump/: download/verify/decompress whatever's missing or

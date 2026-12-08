@@ -44,6 +44,7 @@ Because the frontend has no build step, `docs/` (including `docs/data/tree.json`
 ## Commands
 
 ```
+make check-dump            # is a complete dump newer than __content_version__ out? (exit 1 = update due)
 make refresh-dump         # download/verify/decompress the current monthly dump into data/dump/
 make refresh-dump-force   # same, but force re-download/re-verify/re-decompress
 make process               # build docs/data/tree.json from the downloaded dump
@@ -118,6 +119,10 @@ Because `docs/` has no build step, **what is committed there is exactly what shi
 It deliberately asserts no absolute figures — the corpus grows monthly, so a fixed threshold would need constant bumping — only invariants that hold across any correct run. Zero, though, is treated as a broken build rather than a small corpus.
 
 Note that `tree.json` records no dump date of its own, so it cannot be cross-checked against `__content_version__`; that date lives only in `VERSION`, stamped by `process.py` from the dump filename. The changelog is the artifact carrying dates, which is why the staleness check is anchored there.
+
+## Dump watch (`.github/workflows/dump-watch.yml`)
+
+A daily scheduled run (plus `workflow_dispatch`) of `pipeline/check_dump_freshness.py`, which compares `__content_version__` with the newest *complete* export found by `pipeline.fetch.find_latest_export` (SHA256SUMS present). It goes red when they differ, so the failure email signals that the monthly update sequence is due; exit 2 (red too) means it couldn't reach or find any export. Failure emails go to whoever last edited the cron line. GitHub disables scheduled workflows after 60 days without commits; the monthly updates normally prevent that.
 
 ## Key data shape (`docs/data/tree.json`)
 

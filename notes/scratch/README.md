@@ -16,3 +16,4 @@ where one contradicts the pipeline, the pipeline is right.
 | --- | --- |
 | `link-list-rollup.md` | NOT BUILT, rescoped 2026-08-31 — attempt 1 was reverted; the real defect is ~10x larger than this framing. Its analysis of the five assembly forms remains correct. |
 | `restore-legacy-live-routing.md` | scoped 2026-08-04, not implemented |
+| `source-attribution-detection.md` | OPEN 2026-12-09 — the "imported from other collections" audit heuristic is fragile; मानसारम् example; no fix chosen |

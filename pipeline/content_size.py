@@ -323,12 +323,19 @@ def expand_templates(
         if body is None:
             continue  # unresolved: parser function or genuinely missing template
 
+        # MediaWiki numbers ONLY the unnamed params: in {{T|name=x|body}},
+        # "body" is {{{1}}}, not {{{2}}}. Counting every param here used to
+        # drop such arguments -- e.g. all the commentaries that the
+        # भगवद्गीता chapters pass to {{व्याख्या|शीर्षकम्=...|<text>}} (~16.8 MB
+        # of wikitext across 23 pages in the 2026-11-01 dump).
         params = {}
-        for i, param in enumerate(template.params, start=1):
+        position = 0
+        for param in template.params:
             if param.showkey:
                 params[str(param.name).strip()] = str(param.value)
             else:
-                params[str(i)] = str(param.value)
+                position += 1
+                params[str(position)] = str(param.value)
 
         substituted = _substitute_params(body, params)
         wikicode.replace(template, substituted)

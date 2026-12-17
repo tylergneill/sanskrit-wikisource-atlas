@@ -14,7 +14,7 @@ requests==2.34.2
     # via
     #   -r requirements.in
     #   skrutable
-skrutable==2.10.2
+skrutable==2.10.6
     # via -r requirements.in
 urllib3==2.8.0
     # via requests

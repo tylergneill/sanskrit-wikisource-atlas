@@ -765,7 +765,19 @@ AUDIT_END_MARKER = "<!-- AUDIT:END -->"
 
 
 def _esc(s: str) -> str:
-    return html.escape(to_iast(s))
+    """A Devanagari title as page markup the reader's script toggle can convert.
+
+    The title stays in Devanagari, wrapped in the `<span class="sa">` that
+    docs/translit-static.js looks for, so the page's scheme selector renders it
+    in whichever script the reader picked, the same as the hand-written prose
+    above the audit section. This used to bake in IAST (via to_iast), which left
+    every finding in IAST whatever the selector said -- including with
+    Devanagari selected.
+
+    Only the console report (print_report) still uses to_iast, since a terminal
+    has no selector.
+    """
+    return f'<span class="sa">{html.escape(s)}</span>'
 
 
 def _wiki_url(title: str) -> str:
@@ -779,7 +791,7 @@ def _wiki_url(title: str) -> str:
 
 
 def _link(title: str, url_title: str | None = None) -> str:
-    """Escaped/transliterated display text wrapped in a link to the live
+    """Escaped display text (see _esc) wrapped in a link to the live
     wiki page, so a reader can jump straight from a finding to fixing it
     on-wiki. url_title defaults to title itself; pass a separate one when
     the display title needs a namespace prefix added for the URL (Category
@@ -793,9 +805,9 @@ def _cat_link(title: str, cat_ns_name: str) -> str:
 
 
 def _findings_list(items: list[str]) -> str:
-    """items are already-escaped/transliterated HTML fragments (built via
-    _esc at the call site) -- this only wraps them in <li>/<ul>, it must not
-    re-escape or re-transliterate. Indented past its own <summary>'s
+    """items are already-escaped HTML fragments (built via _esc/_link at the
+    call site) -- this only wraps them in <li>/<ul>, it must not re-escape
+    them. Indented past its own <summary>'s
     triangle+text start (docs/about.html's global .content ul reset only
     gives 12px, not enough to read as nested under the header above it)."""
     lis = "\n".join(f"            <li>{item}</li>" for item in items)
@@ -920,9 +932,10 @@ def render_audit_html(
 ) -> str:
     """Renders the <ul> of dropdown bullets shown between the AUDIT markers
     in docs/about.html, one per pipeline.audit check, each populated with
-    that run's actual findings. All titles/category names are transliterated
-    to IAST, same convention as print_report, and linked out to the live
-    wiki page so a reader can jump straight from a finding to fixing it."""
+    that run's actual findings. All titles/category names stay in Devanagari
+    inside `<span class="sa">` (see _esc), so the page's script selector
+    controls how they display, and each is linked out to the live wiki page
+    so a reader can jump straight from a finding to fixing it."""
     bullets = []
 
     breadcrumb_items = []
@@ -1047,7 +1060,7 @@ def render_audit_html(
         for title, cats in sorted(tagged_page_ns_items.items())
     ]
     bullets.append(_bullet(
-        "Page-namespace (पृष्ठम्) items wrongly carrying their own Category tag",
+        'Page-namespace (<span class="sa">पृष्ठम्</span>) items wrongly carrying their own Category tag',
         len(tagged_page_ns_items),
         _findings_list(tagged_items),
         unit=f"{len(tagged_page_ns_items)} items",
